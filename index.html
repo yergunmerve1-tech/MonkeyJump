@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monkey Jump</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="game-container">
+
+        <h1>🐒 MONKEY JUMP</h1>
+        <p>Ormanın zirvesine ulaş!</p>
+
+        <div class="scoreboard">
+            <span>🍌 Muz: <b id="score">0</b></span>
+            <span>🏆 Rekor: <b id="best">0</b></span>
+        </div>
+
+        <div class="game-area">
+
+            <canvas id="game" width="400" height="600"></canvas>
+
+            <div id="startScreen" class="overlay">
+                <div class="monkey-icon">🐒</div>
+                <h2>Monkey Jump</h2>
+                <p>Dallara zıpla, muzları topla!</p>
+                <input type="text" id="playerName"
+       placeholder="Oyuncu adını gir"
+       maxlength="20"
+       autocomplete="off">
+            <button id="startBtn">OYUNA BAŞLA</button>
+            </div>
+            <div id="winScreen" class="overlay hidden">
+
+    <div class="monkey-icon">🐒🏆</div>
+
+    <h2 id="congratsText"></h2>
+
+    <p>30 muz topladın!</p>
+
+    <p>Orman macerasını başarıyla tamamladın!</p>
+
+    <button id="playAgainBtn">TEKRAR OYNA</button>
+
+</div>
+
+            <div id="gameOver" class="overlay hidden">
+                <h2>OYUN BİTTİ!</h2>
+                <p>Toplanan muz: <span id="finalScore">0</span></p>
+                <button id="restartBtn">TEKRAR OYNA</button>
+            </div>
+
+        </div>
+
+        <p>Ekrana dokun veya SPACE tuşuna bas!</p>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

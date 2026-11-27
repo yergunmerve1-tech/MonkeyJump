@@ -1,0 +1,280 @@
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html {
+    width: 100%;
+    min-height: 100%;
+    overscroll-behavior: none;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: linear-gradient(135deg, #092e20, #176b39);
+    font-family: 'Segoe UI', sans-serif;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 8px;
+    overflow-x: hidden;
+}
+
+.game-container {
+    width: 440px;
+    max-width: 100%;
+    padding: 12px;
+    text-align: center;
+}
+
+h1 {
+    color: #ffdf40;
+    font-size: clamp(22px, 6vw, 32px);
+    margin: 8px 0;
+    text-shadow: 3px 3px #563900;
+}
+
+.game-container p {
+    margin: 8px 0;
+}
+
+.scoreboard {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: #103e29;
+    padding: 12px;
+    border-radius: 15px;
+    margin-bottom: 10px;
+    font-size: clamp(14px, 4vw, 18px);
+    border: 2px solid #69a84f;
+}
+
+.game-area {
+    position: relative;
+    overflow: hidden;
+    border: 4px solid #a9d65e;
+    border-radius: 22px;
+    box-shadow: 0 10px 35px #0007;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 3;
+    background: linear-gradient(#79d8b0, #174e2c);
+    touch-action: none;
+}
+
+.overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(5, 35, 18, 0.88);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+    overflow-y: auto;
+    touch-action: pan-y;
+}
+
+.monkey-icon {
+    font-size: clamp(55px, 18vw, 100px);
+    animation: bounce 1.5s infinite;
+}
+
+.overlay h2 {
+    font-size: clamp(22px, 7vw, 36px);
+    color: #ffdf40;
+    margin: 10px 0;
+    overflow-wrap: anywhere;
+}
+
+.overlay p {
+    font-size: clamp(13px, 4vw, 17px);
+    margin: 6px 0;
+}
+
+button {
+    background: linear-gradient(#ffe65a, #ffb700);
+    color: #493000;
+    border: none;
+    border-radius: 30px;
+    padding: 14px 25px;
+    min-height: 44px;
+    max-width: 100%;
+    font-size: clamp(14px, 4vw, 18px);
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 5px #a56b00;
+    touch-action: manipulation;
+    user-select: none;
+}
+
+@media (hover: hover) {
+    button:hover {
+        transform: scale(1.05);
+    }
+}
+
+button:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px #a56b00;
+}
+
+#pauseBtn {
+    min-width: 150px;
+    margin: 5px auto 10px;
+}
+
+#levelText {
+    font-size: 15px;
+    font-weight: bold;
+    color: #ffdf40;
+    margin: 5px 0 10px;
+}
+
+#playerName {
+    width: 90%;
+    padding: 13px;
+    margin: 12px 0 20px;
+    border: 2px solid #a9d65e;
+    border-radius: 15px;
+    background: #20573b;
+    color: white;
+    font-size: 16px;
+    text-align: center;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+#playerName::placeholder {
+    color: #b5d8bb;
+}
+
+#playerName:focus {
+    border-color: #ffdf40;
+    box-shadow: 0 0 15px #ffdf4066;
+}
+
+.hidden {
+    display: none !important;
+}
+
+@keyframes bounce {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-12px);
+    }
+}
+
+/* TELEFON EKRANI */
+
+@media screen and (max-width: 480px) {
+    body {
+        padding: 4px;
+        align-items: flex-start;
+    }
+
+    .game-container {
+        width: 100%;
+        padding: 6px;
+    }
+
+    .game-area {
+        border-width: 3px;
+        border-radius: 16px;
+        max-width: 400px;
+        margin: auto;
+    }
+
+    .scoreboard {
+        padding: 10px;
+        margin-bottom: 8px;
+    }
+
+    .overlay {
+        padding: 10px;
+    }
+
+    .monkey-icon {
+        font-size: 65px;
+    }
+
+    button {
+        padding: 12px 20px;
+    }
+}
+
+/* KISA EKRANLAR */
+
+@media screen and (max-height: 850px) {
+    .game-area {
+        width: min(100%, max(180px, calc((100dvh - 230px) * 0.6667)));
+        margin: auto;
+    }
+
+    .monkey-icon {
+        font-size: 55px;
+    }
+
+    .overlay h2 {
+        font-size: 24px;
+    }
+
+    #playerName {
+        margin: 8px 0 12px;
+        padding: 10px;
+    }
+}
+
+/* YATAY TELEFON EKRANI */
+
+@media screen and (orientation: landscape) and (max-height: 500px) {
+    body {
+        align-items: flex-start;
+    }
+
+    .game-container {
+        width: 360px;
+    }
+
+    .game-area {
+        width: 240px;
+        margin: auto;
+    }
+
+    .monkey-icon {
+        font-size: 45px;
+    }
+
+    .overlay h2 {
+        font-size: 20px;
+    }
+
+    h1 {
+        font-size: 22px;
+    }
+}
+
+/* ANIMASYON TERCIHI */
+
+@media (prefers-reduced-motion: reduce) {
+    .monkey-icon {
+        animation: none;
+    }
+}
