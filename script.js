@@ -1458,6 +1458,9 @@ leaderboardBtn.onclick = openLeaderboard;
 // ONLINE SKOR KAYDETME
 
 async function saveOnlineScore() {
+        if (!onlineUser || onlineUser.isAnonymous) {
+        return;
+    }
     const finalScore = score;
     const finalName = playerName.trim().slice(0, 24);
 
@@ -1657,5 +1660,219 @@ musicBtn.onclick = async function () {
     } else {
         await startMusic();
         musicBtn.textContent = "🔊 Müzik Açık";
+    }
+};
+const accountPanel = document.createElement("div");
+
+accountPanel.style.cssText = `
+    padding: 12px;
+    background: #ffffff22;
+    border-radius: 15px;
+    margin: 10px;
+`;
+
+accountPanel.innerHTML = `
+    <h3>🐒 Oyuncu Hesabı</h3>
+
+    <input id="accountEmail"
+        type="email"
+        placeholder="E-posta"
+        autocomplete="email">
+
+    <input id="accountPassword"
+        type="password"
+        placeholder="Şifre">
+
+    <button id="registerBtn">Kayıt Ol</button>
+
+    <button id="loginBtn">Giriş Yap</button>
+
+    <button id="logoutBtn">Çıkış Yap</button>
+
+    <p id="accountStatus"></p>
+`;
+accountPanel.style.cssText = `
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: #103d29;
+    padding: 20px;
+    overflow-y: auto;
+    box-sizing: border-box;
+`;
+
+document.body.appendChild(accountPanel);
+
+const accountBtn = document.createElement("button");
+accountBtn.textContent = "👤 Hesabım";
+startScreen.appendChild(accountBtn);
+
+accountBtn.onclick = () => {
+    accountPanel.style.display = "block";
+};
+
+const closeAccountBtn = document.createElement("button");
+closeAccountBtn.textContent = "❌ Kapat";
+accountPanel.appendChild(closeAccountBtn);
+
+closeAccountBtn.onclick = () => {
+    accountPanel.style.display = "none";
+};
+document.getElementById("registerBtn").onclick = async function () {
+    const email = document.getElementById("accountEmail").value.trim();
+    const password = document.getElementById("accountPassword").value;
+    const status = document.getElementById("accountStatus");
+
+    if (!email || password.length < 8) {
+        status.textContent = "E-posta ve en az 8 karakterli şifre gir.";
+        return;
+    }
+
+    try {
+        await window.firebaseLogin;
+
+        const auth = window.firebaseAuth;
+        const tools = window.firebaseAuthTools;
+
+        if (auth.currentUser && auth.currentUser.isAnonymous) {
+            const credential = tools.EmailAuthProvider.credential(
+                email, password
+            );
+
+            await tools.linkWithCredential(
+                auth.currentUser, credential
+            );
+        } else {
+            status.textContent = "Zaten bir hesabın var.";
+            return;
+        }
+
+        onlineUser = auth.currentUser;
+        status.textContent = "Hesabın başarıyla oluşturuldu!";
+
+        document.getElementById("accountPassword").value = "";
+
+    } catch (error) {
+        status.textContent = "Kayıt başarısız: " + error.code;
+    }
+};
+document.getElementById("loginBtn").onclick = async function () {
+    const email = document.getElementById("accountEmail").value.trim();
+    const password = document.getElementById("accountPassword").value;
+    const status = document.getElementById("accountStatus");
+
+    try {
+        await window.firebaseLogin;
+
+        const result = await window.firebaseAuthTools
+            .signInWithEmailAndPassword(
+                window.firebaseAuth,
+                email,
+                password
+            );
+
+        onlineUser = result.user;
+
+        bananaWallet = 0;
+        ownedCostumes = ["normal"];
+        selectedCostume = "normal";
+
+        window.firebaseLogin = Promise.resolve(result);
+
+        await loadPlayerData();
+
+        walletText.textContent = "🍌 Muz: " + bananaWallet;
+
+        status.textContent = "Giriş başarılı!";
+
+        document.getElementById("accountPassword").value = "";
+
+    } catch (error) {
+        status.textContent = "Giriş başarısız: " + error.code;
+    }
+};
+document.getElementById("logoutBtn").onclick = async function () {
+    const status = document.getElementById("accountStatus");
+
+    try {
+        await window.firebaseAuthTools.signOut(
+            window.firebaseAuth
+        );
+
+        onlineUser = null;
+        bananaWallet = 0;
+        ownedCostumes = ["normal"];
+        selectedCostume = "normal";
+
+        localStorage.removeItem("bananaWallet");
+        localStorage.removeItem("ownedCostumes");
+        localStorage.removeItem("selectedCostume");
+
+        location.reload();
+
+    } catch (error) {
+        status.textContent = "Çıkış yapılamadı: " + error.code;
+    }
+};
+function updateAccountUI(user) {
+    const loggedIn = user && !user.isAnonymous;
+
+    document.getElementById("accountEmail").hidden = loggedIn;
+    document.getElementById("accountPassword").hidden = loggedIn;
+    document.getElementById("registerBtn").hidden = loggedIn;
+    document.getElementById("loginBtn").hidden = loggedIn;
+    document.getElementById("logoutBtn").hidden = !loggedIn;
+
+    document.getElementById("accountStatus").textContent =
+        loggedIn
+        ? "🟢 Hesap: " + user.email
+        : "🟡 Misafir oyuncu";
+}
+
+function watchAccount() {
+    window.firebaseAuthTools.onAuthStateChanged(
+        window.firebaseAuth,
+        updateAccountUI
+    );
+}
+
+if (window.firebaseAuthTools) {
+    watchAccount();
+} else {
+    window.addEventListener("firebaseReady", watchAccount, {
+        once: true
+    });
+}
+const resetBtn = document.createElement("button");
+
+resetBtn.textContent = "🔑 Şifremi Unuttum";
+
+accountPanel.appendChild(resetBtn);
+
+resetBtn.onclick = async function () {
+    const email = document
+        .getElementById("accountEmail").value.trim();
+
+    const status = document
+        .getElementById("accountStatus");
+
+    if (!email) {
+        status.textContent = "Önce e-posta adresini gir.";
+        return;
+    }
+
+    try {
+        await window.firebaseAuthTools
+            .sendPasswordResetEmail(
+                window.firebaseAuth, email
+            );
+
+        status.textContent =
+            "Hesap mevcutsa şifre yenileme bağlantısı gönderildi.";
+
+    } catch (error) {
+        status.textContent =
+            "İşlem başarısız. E-posta adresini kontrol et.";
     }
 };
