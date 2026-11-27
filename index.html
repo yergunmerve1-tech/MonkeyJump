@@ -73,5 +73,46 @@
     </div>
 
     <script src="script.js"></script>
+<script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+  import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+import { getFirestore, doc, getDoc, setDoc, collection, query, orderBy, limit, getDocs, runTransaction } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  const firebaseConfig = {
+    apiKey: "AIzaSyBUk3nrwRadYu1ywn6ydFgghxL9DSnvm0I",
+    authDomain: "monkeyjump-5a0d1.firebaseapp.com",
+    projectId: "monkeyjump-5a0d1",
+    storageBucket: "monkeyjump-5a0d1.firebasestorage.app",
+    messagingSenderId: "706672130833",
+    appId: "1:706672130833:web:2e661156f7ed10b371eab0",
+    measurementId: "G-X1PGRXBX1X"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  window.firebaseApp = app;
+  window.firebaseDB = getFirestore(app);
+window.firebaseAuth = getAuth(app);
+
+window.firebaseTools = {
+    doc, getDoc, setDoc, collection,
+    query, orderBy, limit, getDocs,
+    runTransaction
+};
+
+window.firebaseLogin = signInAnonymously(window.firebaseAuth);
+  window.dispatchEvent(new Event("firebaseReady"));
+  const sdkBase = "https://www.gstatic.com/firebasejs/";
+
+const sdkVersion = app.SDK_VERSION;
+  const analytics = getAnalytics(app);
+</script>
 </body>
 </html>

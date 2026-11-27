@@ -863,8 +863,43 @@ function draw() {
             monkey.x,
             monkey.y + camera + 18
         );
+        const outfit = costumes.find(
+    c => c.id === selectedCostume
+);
 
-        ctx.restore();
+if (outfit && outfit.id !== "normal") {
+    const x = monkey.x;
+    const y = monkey.y + camera;
+
+    ctx.fillStyle = outfit.colors[0];
+    ctx.fillRect(x - 12, y + 3, 24, 15);
+
+    ctx.fillStyle = outfit.colors[1];
+    ctx.fillRect(x - 4, y + 3, 8, 15);
+
+    ctx.fillStyle = outfit.colors[0];
+    ctx.fillRect(x - 17, y + 3, 5, 8);
+    ctx.fillRect(x + 12, y + 3, 5, 8);
+}
+
+       const accessories = {
+    ninja: "🥷",
+    pirate: "🏴‍☠️",
+    astronaut: "🪖",
+    king: "👑"
+};
+
+if (accessories[selectedCostume]) {
+    ctx.font = "24px Arial";
+    ctx.textAlign = "center";
+
+    ctx.fillText(
+        accessories[selectedCostume],
+        monkey.x,
+        monkey.y + camera - 15
+    );
+}
+ctx.restore();
     }
 
     // KONFETI
@@ -1006,6 +1041,13 @@ function loop(now) {
 // OYUN SONU
 
 function endGame(reason) {
+        saveOnlineScore();
+        bananaWallet += score;
+
+    localStorage.setItem("bananaWallet", bananaWallet);
+    savePlayerData();
+
+    walletText.textContent = "🍌 Cüzdan: " + bananaWallet;
     running = false;
     paused = false;
 
@@ -1092,3 +1134,528 @@ document.getElementById("restartBtn")
 
 document.getElementById("playAgainBtn")
     .addEventListener("click", startGame);
+// KOSTUM MAGAZASI
+
+const costumes = [
+    { id: "normal", name: "Klasik Maymun", price: 0, colors: ["#88512d", "#88512d"] },
+    { id: "bjk", name: "Beşiktaş", price: 150, colors: ["#000000", "#ffffff"] },
+    { id: "gs", name: "Galatasaray", price: 150, colors: ["#a90432", "#ffb900"] },
+    { id: "fb", name: "Fenerbahçe", price: 150, colors: ["#14234c", "#ffdf00"] },
+    { id: "ts", name: "Trabzonspor", price: 150, colors: ["#800020", "#42b9e8"] },
+    { id: "ninja", name: "Ninja", price: 300, colors: ["#222222", "#ff0000"] },
+    { id: "pirate", name: "Korsan", price: 400, colors: ["#663300", "#ffffff"] },
+    { id: "astronaut", name: "Astronot", price: 500, colors: ["#ffffff", "#aaaaaa"] },
+    { id: "king", name: "Kral", price: 750, colors: ["#800080", "#ffd700"] }
+];
+
+let bananaWallet = 0;
+let ownedCostumes = ["normal"];
+let selectedCostume = "normal";
+// MAGAZA ARAYUZU
+
+const shopBtn = document.createElement("button");
+shopBtn.textContent = "🛒 Kostüm Mağazası";
+shopBtn.style.margin = "8px";
+shopBtn.style.padding = "10px";
+
+const walletText = document.createElement("p");
+walletText.textContent = "🍌 Cüzdan: 0";
+
+const shopPanel = document.createElement("div");
+
+shopPanel.style.cssText = `
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #092e20;
+    color: white;
+    z-index: 9999;
+    padding: 20px;
+    overflow-y: auto;
+    text-align: center;
+`;
+
+document.body.appendChild(shopPanel);
+
+const startScreen = document.getElementById("startScreen");
+
+startScreen.appendChild(walletText);
+startScreen.appendChild(shopBtn);
+
+function openShop() {
+    shopPanel.style.display = "block";
+    renderShop();
+}
+
+function renderShop() {
+    shopPanel.innerHTML = `
+        <h2>🛒 Kostüm Mağazası</h2>
+        <h3>🍌 Bakiyen: ${bananaWallet}</h3>
+        <button id="closeShop">❌ Kapat</button>
+        <div id="costumeList"></div>
+    `;
+
+    document.getElementById("closeShop").onclick = () => {
+        shopPanel.style.display = "none";
+    };
+
+    const list = document.getElementById("costumeList");
+    list.style.cssText = `
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    max-width: 650px;
+    margin: 15px auto;
+`;
+
+    costumes.forEach(costume => {
+        const item = document.createElement("div");
+
+        item.style.cssText = `
+            background: #176b39;
+            border-radius: 15px;
+            padding: 15px;
+            margin: 12px auto;
+            max-width: 300px;
+        `;
+
+        const owned = ownedCostumes.includes(costume.id);
+
+        item.innerHTML = `
+            <div style="position:relative;width:100px;height:100px;margin:auto;">
+
+    <div style="font-size:75px;line-height:100px;">
+        🐒
+    </div>
+
+    ${costume.id !== "normal" ? `
+    <div style="
+        position:absolute;
+        top:51px;
+        left:29px;
+        width:42px;
+        height:32px;
+        clip-path:polygon(
+            20% 0%,80% 0%,100% 25%,
+            85% 45%,80% 35%,80% 100%,
+            20% 100%,20% 35%,15% 45%,0% 25%
+        );
+        background:repeating-linear-gradient(
+            90deg,
+            ${costume.colors[0]} 0px,
+            ${costume.colors[0]} 8px,
+            ${costume.colors[1]} 8px,
+            ${costume.colors[1]} 16px
+        );
+    "></div>
+    ` : ""}
+
+</div>
+            <div style="
+                width:45px;
+                height:30px;
+                margin:auto;
+                border-radius:5px;
+                background:linear-gradient(
+                    90deg,
+                    ${costume.colors[0]} 50%,
+                    ${costume.colors[1]} 50%
+                );
+            "></div>
+
+            <div style="font-size:35px;">
+    ${({
+        ninja: "🥷",
+        pirate: "🏴‍☠️",
+        astronaut: "🚀",
+        king: "👑",
+        bjk: "⚫⚪",
+        gs: "🔴🟡",
+        fb: "🟡🔵",
+        ts: "🔴🔵"
+    })[costume.id] || ""}
+</div>
+            <h3>${costume.name}</h3>
+            <p>${owned ? "Sahipsin" : "🍌 " + costume.price}</p>
+        `;
+
+        const btn = document.createElement("button");
+
+        btn.textContent =
+            selectedCostume === costume.id
+                ? "✅ Kullanılıyor"
+                : owned
+                    ? "Kuşan"
+                    : "Satın Al";
+
+        btn.disabled = selectedCostume === costume.id;
+
+        btn.onclick = () => {
+            if (!owned) {
+                if (bananaWallet < costume.price) {
+                    alert("Yeterli muzun yok!");
+                    return;
+                }
+
+                bananaWallet -= costume.price;
+                ownedCostumes.push(costume.id);
+            }
+
+            selectedCostume = costume.id;
+            localStorage.setItem("bananaWallet", bananaWallet);
+            savePlayerData();
+localStorage.setItem("ownedCostumes", JSON.stringify(ownedCostumes));
+localStorage.setItem("selectedCostume", selectedCostume);
+
+            walletText.textContent =
+                "🍌 Cüzdan: " + bananaWallet;
+
+            renderShop();
+        };
+
+        item.appendChild(btn);
+        list.appendChild(item);
+    });
+}
+
+shopBtn.onclick = openShop;
+// KAYITLI MUZ BAKIYESI
+
+bananaWallet = Number(localStorage.getItem("bananaWallet")) || 0;
+
+walletText.textContent = "🍌 Cüzdan: " + bananaWallet;
+// KOSTUMLERI GERI YUKLE
+
+ownedCostumes = JSON.parse(
+    localStorage.getItem("ownedCostumes") || '["normal"]'
+);
+
+selectedCostume =
+    localStorage.getItem("selectedCostume") || "normal";
+    // FIREBASE BAGLANTISI
+
+let onlineUser = null;
+
+async function connectFirebase() {
+    try {
+        const result = await window.firebaseLogin;
+        onlineUser = result.user;
+        await loadPlayerData();
+
+        console.log("Firebase bağlantısı başarılı!");
+    } catch (error) {
+        console.error("Firebase bağlantı hatası:", error);
+    }
+}
+
+if (window.firebaseLogin) {
+    connectFirebase();
+} else {
+    window.addEventListener(
+        "firebaseReady",
+        connectFirebase,
+        { once: true }
+    );
+}
+// ONLINE SKOR TABLOSU
+
+const leaderboardBtn = document.createElement("button");
+leaderboardBtn.textContent = "🏆 Liderlik Tablosu";
+leaderboardBtn.style.margin = "8px";
+leaderboardBtn.style.padding = "10px";
+
+startScreen.appendChild(leaderboardBtn);
+
+const leaderboardPanel = document.createElement("div");
+
+leaderboardPanel.style.cssText = `
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #092e20;
+    color: white;
+    z-index: 9999;
+    padding: 20px;
+    overflow-y: auto;
+    text-align: center;
+`;
+
+document.body.appendChild(leaderboardPanel);
+
+async function openLeaderboard() {
+    leaderboardPanel.style.display = "block";
+
+    leaderboardPanel.innerHTML = `
+        <h2>🏆 Liderlik Tablosu</h2>
+        <button id="closeLeaderboard">❌ Kapat</button>
+        <div id="rankingList">Yükleniyor...</div>
+    `;
+
+    document.getElementById("closeLeaderboard").onclick = () => {
+        leaderboardPanel.style.display = "none";
+    };
+
+    const list = document.getElementById("rankingList");
+
+    try {
+        if (!onlineUser) {
+            list.textContent = "Firebase bağlantısı bekleniyor.";
+            return;
+        }
+
+        const { collection, query, orderBy, limit, getDocs }
+            = window.firebaseTools;
+
+        const q = query(
+            collection(window.firebaseDB, "leaderboard"),
+            orderBy("score", "desc"),
+            limit(50)
+        );
+
+        const snapshot = await getDocs(q);
+
+        list.textContent = "";
+
+        let rank = 1;
+
+        snapshot.forEach(record => {
+            const data = record.data();
+            const row = document.createElement("div");
+
+            row.style.cssText = `
+                background: #176b39;
+                padding: 15px;
+                margin: 10px auto;
+                border-radius: 12px;
+                max-width: 400px;
+            `;
+
+            const medal =
+                rank === 1 ? "🥇" :
+                rank === 2 ? "🥈" :
+                rank === 3 ? "🥉" :
+                rank + ".";
+
+            row.textContent =
+                medal + " " + data.name +
+                " | 🍌 " + data.score;
+
+            list.appendChild(row);
+            rank++;
+        });
+
+        if (snapshot.empty) {
+            list.textContent = "Henüz kayıtlı skor yok.";
+        }
+
+    } catch (error) {
+        list.textContent = "Skor tablosu yüklenemedi.";
+        console.error(error);
+    }
+}
+
+leaderboardBtn.onclick = openLeaderboard;
+// ONLINE SKOR KAYDETME
+
+async function saveOnlineScore() {
+    const finalScore = score;
+    const finalName = playerName.trim().slice(0, 24);
+
+    try {
+        if (!onlineUser && window.firebaseLogin) {
+            onlineUser = (await window.firebaseLogin).user;
+        }
+
+        if (!onlineUser || !finalName) return;
+
+        const { doc, runTransaction } = window.firebaseTools;
+
+        const ref = doc(
+            window.firebaseDB,
+            "leaderboard",
+            onlineUser.uid
+        );
+
+        await runTransaction(window.firebaseDB, async transaction => {
+            const old = await transaction.get(ref);
+
+            const oldScore = old.exists()
+                ? old.data().score
+                : 0;
+
+            transaction.set(ref, {
+                name: finalName,
+                score: Math.max(finalScore, oldScore)
+            });
+        });
+
+        console.log("Skor başarıyla kaydedildi!");
+
+    } catch (error) {
+        console.error("Skor kayıt hatası:", error);
+    }
+}
+// OYUN SONU MAGAZA VE LIDERLIK TABLOSU
+
+const resultScreen = document.getElementById("winScreen");
+
+const resultShopBtn = document.createElement("button");
+resultShopBtn.textContent = "🛒 Kostüm Mağazası";
+resultShopBtn.style.margin = "8px";
+resultShopBtn.onclick = openShop;
+
+const resultRankBtn = document.createElement("button");
+resultRankBtn.textContent = "🏆 Liderlik Tablosu";
+resultRankBtn.style.margin = "8px";
+resultRankBtn.onclick = openLeaderboard;
+
+resultScreen.appendChild(resultShopBtn);
+resultScreen.appendChild(resultRankBtn);
+// OYUNCU VERILERINI FIREBASE'E KAYDET
+
+async function savePlayerData() {
+    try {
+        if (!onlineUser) return;
+
+        const { doc, setDoc } = window.firebaseTools;
+
+        await setDoc(
+            doc(window.firebaseDB, "players", onlineUser.uid),
+            {
+                bananas: bananaWallet,
+                costumes: ownedCostumes,
+                selected: selectedCostume
+            },
+            { merge: true }
+        );
+
+        console.log("Oyuncu verileri kaydedildi!");
+
+    } catch (error) {
+        console.error("Kayıt hatası:", error);
+    }
+}
+
+// OYUNCU VERILERINI GERI YUKLE
+
+async function loadPlayerData() {
+    try {
+        if (!onlineUser) return;
+
+        const { doc, getDoc } = window.firebaseTools;
+
+        const ref = doc(
+            window.firebaseDB,
+            "players",
+            onlineUser.uid
+        );
+
+        const snapshot = await getDoc(ref);
+
+        if (snapshot.exists()) {
+            const data = snapshot.data();
+
+            bananaWallet = data.bananas ?? 0;
+            ownedCostumes = data.costumes ?? ["normal"];
+            selectedCostume = data.selected ?? "normal";
+
+            localStorage.setItem("bananaWallet", bananaWallet);
+            localStorage.setItem("ownedCostumes", JSON.stringify(ownedCostumes));
+            localStorage.setItem("selectedCostume", selectedCostume);
+
+            walletText.textContent = "🍌 Cüzdan: " + bananaWallet;
+        }
+
+        console.log("Oyuncu verileri yüklendi!");
+
+    } catch (error) {
+        console.error("Veri yükleme hatası:", error);
+    }
+}
+    const fullBtn = document.createElement("button");
+fullBtn.textContent = "⛶ Tam Ekran";
+
+startScreen.appendChild(fullBtn);
+
+fullBtn.onclick = async function () {
+    try {
+        if (document.fullscreenElement) {
+            await document.exitFullscreen();
+        } else if (document.documentElement.requestFullscreen) {
+            await document.documentElement.requestFullscreen();
+        } else {
+            alert("Oyunu ana ekrana ekleyerek aç.");
+        }
+    } catch {
+        alert("Tam ekran desteklenmiyor.");
+    }
+};
+let musicContext;
+let musicTimer;
+let musicPlaying = false;
+
+const melody = [
+    523, 659, 784, 659,
+    587, 698, 880, 698,
+    659, 784, 1047, 784,
+    587, 698, 784, 523
+];
+
+let musicNote = 0;
+
+function playMusicNote() {
+    const osc = musicContext.createOscillator();
+    const gain = musicContext.createGain();
+
+    osc.type = "sine";
+    osc.frequency.value = melody[musicNote];
+
+    osc.connect(gain);
+    gain.connect(musicContext.destination);
+
+    gain.gain.setValueAtTime(
+        0.06, musicContext.currentTime
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+        0.001, musicContext.currentTime + 0.25
+    );
+
+    osc.start();
+    osc.stop(musicContext.currentTime + 0.25);
+
+    musicNote = (musicNote + 1) % melody.length;
+}
+
+async function startMusic() {
+    if (musicPlaying) return;
+
+    musicContext = musicContext ||
+        new (window.AudioContext ||
+        window.webkitAudioContext)();
+
+    await musicContext.resume();
+
+    musicPlaying = true;
+    musicTimer = setInterval(playMusicNote, 300);
+}
+
+function stopMusic() {
+    clearInterval(musicTimer);
+    musicPlaying = false;
+}
+const musicBtn = document.createElement("button");
+
+musicBtn.textContent = "🔇 Müzik Kapalı";
+
+startScreen.appendChild(musicBtn);
+
+musicBtn.onclick = async function () {
+    if (musicPlaying) {
+        stopMusic();
+        musicBtn.textContent = "🔇 Müzik Kapalı";
+    } else {
+        await startMusic();
+        musicBtn.textContent = "🔊 Müzik Açık";
+    }
+};

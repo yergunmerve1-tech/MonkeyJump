@@ -6,7 +6,7 @@
     "description": "Dallara zıpla, muzları topla ve rekorunu kır!",
     "start_url": "./index.html",
     "scope": "./",
-    "display": "standalone",
+    "display": "fullscreen",
     "orientation": "portrait",
     "background_color": "#092e20",
     "theme_color": "#176b39",
