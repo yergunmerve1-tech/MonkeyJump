@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "monkeyjump-v2";
+const CACHE_NAME = "monkeyjump-v4";
 
 const FILES = [
     "./",

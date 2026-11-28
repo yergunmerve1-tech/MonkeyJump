@@ -1,4 +1,3 @@
-
 * {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
@@ -6,61 +5,105 @@
 
 html {
     width: 100%;
-    min-height: 100%;
+    height: 100%;
     overscroll-behavior: none;
 }
 
 body {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
     margin: 0;
-    min-height: 100vh;
-    min-height: 100dvh;
-    background: linear-gradient(135deg, #092e20, #176b39);
+    padding: 6px;
+
+    background: linear-gradient(
+        135deg, #092e20, #176b39
+    );
+
     font-family: 'Segoe UI', sans-serif;
     color: white;
+
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 8px;
-    overflow-x: hidden;
+    overflow: hidden;
 }
 
+/* OYUN ALANI */
+
 .game-container {
-    width: 440px;
-    max-width: 100%;
-    padding: 12px;
+    width: 100%;
+    max-width: 650px;
+    height: 100%;
+    padding: 4px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 5px;
     text-align: center;
 }
 
 h1 {
     color: #ffdf40;
-    font-size: clamp(22px, 6vw, 32px);
-    margin: 8px 0;
+    font-size: clamp(20px, 4vw, 32px);
+    margin: 0;
     text-shadow: 3px 3px #563900;
 }
 
 .game-container p {
-    margin: 8px 0;
+    margin: 6px 0;
 }
+
+.game-container > p {
+    margin: 0;
+    font-size: 12px;
+}
+
+/* SKOR TABLOSU */
 
 .scoreboard {
     display: flex;
     justify-content: space-between;
     align-items: center;
+
+    width: 100%;
+    max-width: 500px;
     gap: 8px;
+
     background: #103e29;
-    padding: 12px;
+    padding: 8px 12px;
+
     border-radius: 15px;
-    margin-bottom: 10px;
-    font-size: clamp(14px, 4vw, 18px);
     border: 2px solid #69a84f;
+
+    margin: 0;
+    font-size: clamp(13px, 3.5vw, 18px);
 }
+
+/* CANVAS */
 
 .game-area {
     position: relative;
+    flex: 1 1 0;
+    min-height: 0;
+
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+
     overflow: hidden;
-    border: 4px solid #a9d65e;
-    border-radius: 22px;
-    box-shadow: 0 10px 35px #0007;
+    border-radius: 16px;
+
+    container-type: size;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
@@ -68,93 +111,144 @@ h1 {
 
 canvas {
     display: block;
-    width: 100%;
+
+    width: min(100cqw, 66.6667cqh);
     height: auto;
+    max-height: 100%;
+
     aspect-ratio: 2 / 3;
-    background: linear-gradient(#79d8b0, #174e2c);
+    object-fit: contain;
+
+    border-radius: 12px;
+
+    background: linear-gradient(
+        #79d8b0, #174e2c
+    );
+
     touch-action: none;
 }
 
+/* EKRANLAR */
+
 .overlay {
     position: absolute;
-    inset: 0;
-    background: rgba(5, 35, 18, 0.88);
+
+    width: min(100cqw, 66.6667cqh);
+    height: min(100cqh, 150cqw);
+
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+
+    background: rgba(5, 35, 18, 0.94);
+
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    padding: 15px;
+    justify-content: safe center;
+
+    padding: 10px;
+    border-radius: 12px;
+
     overflow-y: auto;
     touch-action: pan-y;
 }
 
 .monkey-icon {
-    font-size: clamp(55px, 18vw, 100px);
+    font-size: clamp(30px, 15cqh, 100px);
     animation: bounce 1.5s infinite;
 }
 
 .overlay h2 {
-    font-size: clamp(22px, 7vw, 36px);
+    font-size: clamp(16px, 6cqh, 36px);
     color: #ffdf40;
-    margin: 10px 0;
+    margin: 5px 0;
     overflow-wrap: anywhere;
 }
 
 .overlay p {
-    font-size: clamp(13px, 4vw, 17px);
-    margin: 6px 0;
+    font-size: clamp(12px, 3vw, 16px);
+    margin: 5px 0;
 }
 
+/* GENEL BUTONLAR */
+
 button {
-    background: linear-gradient(#ffe65a, #ffb700);
+    background: linear-gradient(
+        #ffe65a, #ffb700
+    );
+
     color: #493000;
     border: none;
-    border-radius: 30px;
-    padding: 14px 25px;
-    min-height: 44px;
+    border-radius: 12px;
+
+    padding: 10px 15px;
+    min-height: 36px;
     max-width: 100%;
-    font-size: clamp(14px, 4vw, 18px);
+
+    font-size: 14px;
     font-weight: bold;
+
     cursor: pointer;
-    box-shadow: 0 5px #a56b00;
+    box-shadow: 0 3px #a56b00;
+
     touch-action: manipulation;
     user-select: none;
+
+    transition:
+        transform 0.18s,
+        filter 0.18s,
+        box-shadow 0.18s;
 }
 
 @media (hover: hover) {
     button:hover {
-        transform: scale(1.05);
+        filter: brightness(1.15);
+        transform: translateY(-2px);
     }
 }
 
 button:active {
-    transform: translateY(3px);
-    box-shadow: 0 2px #a56b00;
+    transform: scale(0.94);
 }
+
+button:disabled {
+    opacity: 0.65;
+    cursor: default;
+}
+
+/* DURAKLATMA */
 
 #pauseBtn {
     min-width: 150px;
-    margin: 5px auto 10px;
+    margin: 0 !important;
+    padding: 8px 18px !important;
+    min-height: 36px;
 }
 
 #levelText {
-    font-size: 15px;
+    margin: 0;
+    font-size: 14px;
     font-weight: bold;
     color: #ffdf40;
-    margin: 5px 0 10px;
 }
+
+/* OYUNCU ADI */
 
 #playerName {
     width: 90%;
-    padding: 13px;
-    margin: 12px 0 20px;
+    padding: 10px;
+    margin: 8px 0;
+
     border: 2px solid #a9d65e;
-    border-radius: 15px;
+    border-radius: 12px;
+
     background: #20573b;
     color: white;
+
     font-size: 16px;
     text-align: center;
     outline: none;
+
     user-select: text;
     -webkit-user-select: text;
 }
@@ -165,12 +259,363 @@ button:active {
 
 #playerName:focus {
     border-color: #ffdf40;
-    box-shadow: 0 0 15px #ffdf4066;
+    box-shadow: 0 0 12px #ffdf4066;
 }
+
+/* YENI ANA MENU */
+
+#startScreen {
+    --tile: 78px;
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, var(--tile));
+
+    justify-content: center;
+    align-content: safe center;
+    justify-items: center;
+    align-items: center;
+
+    gap: 8px;
+    padding: 10px;
+
+    overflow-y: auto;
+
+    background: radial-gradient(
+        ellipse at top,
+        #307a49,
+        #103d29 55%,
+        #061f15
+    );
+}
+
+#startScreen > :not(button) {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+#startScreen .monkey-icon {
+    font-size: 45px;
+}
+
+#startScreen h2 {
+    font-size: 21px;
+    color: #ffdf40;
+    text-shadow: 2px 3px #0006;
+}
+
+#startScreen #playerName {
+    width: calc(var(--tile) * 2 + 8px);
+    padding: 8px;
+    margin: 0;
+    font-size: 14px;
+}
+
+/* KUCUK KARE BUTONLAR */
+
+#startScreen button {
+    width: var(--tile) !important;
+    height: var(--tile) !important;
+    min-height: 0;
+
+    margin: 0 !important;
+    padding: 5px !important;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+
+    border: 1px solid #ffffff66;
+    border-radius: 12px;
+
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.4;
+
+    background: linear-gradient(
+        145deg, #43a047, #14532d
+    );
+
+    box-shadow:
+        inset 0 1px 2px #ffffff44,
+        0 3px 0 #00000055,
+        0 5px 10px #00000044;
+}
+
+/* OYUNA BASLA */
+
+#startScreen #startBtn {
+    grid-column: 1 / -1;
+
+    width: calc(
+        var(--tile) * 2 + 8px
+    ) !important;
+
+    height: 36px !important;
+
+    background: linear-gradient(
+        135deg, #fff176, #ff9800
+    );
+
+    color: #493000;
+    border-color: #fff9b0;
+    font-size: 14px;
+}
+
+/* KOSTUM MAGAZASI BUTONU */
+
+#startScreen button:nth-of-type(2) {
+    background: linear-gradient(
+        145deg, #34d399, #047857
+    );
+}
+
+/* LIDERLIK TABLOSU BUTONU */
+
+#startScreen button:nth-of-type(3) {
+    background: linear-gradient(
+        145deg, #fbbf24, #b45309
+    );
+}
+
+/* TAM EKRAN BUTONU */
+
+#startScreen button:nth-of-type(4) {
+    background: linear-gradient(
+        145deg, #38bdf8, #0369a1
+    );
+}
+
+/* MUZIK BUTONU */
+
+#startScreen button:nth-of-type(5) {
+    background: linear-gradient(
+        145deg, #c084fc, #6d28d9
+    );
+}
+
+/* HESABIM BUTONU */
+
+#startScreen button:nth-of-type(6) {
+    background: linear-gradient(
+        145deg, #fb7185, #be123c
+    );
+}
+
+/* SON BUTONU ORTALA */
+
+#startScreen button:last-child:nth-of-type(even) {
+    grid-column: 1 / -1;
+}
+
+/* CUZDAN */
+
+#startScreen p {
+    color: #ffdf40;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 4px 8px;
+
+    background: #ffffff12;
+    border-radius: 8px;
+}
+
+/* KOSTUM MAGAZASI */
+
+#costumeList {
+    display: grid !important;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr)) !important;
+
+    gap: 8px !important;
+    max-width: 340px !important;
+    margin: 10px auto !important;
+}
+
+/* KUCUK KOSTUM KARTLARI */
+
+#costumeList > div {
+    width: 100% !important;
+    max-width: none !important;
+
+    padding: 8px !important;
+    margin: 0 !important;
+
+    border: 1px solid #ffffff33;
+    border-radius: 12px !important;
+
+    background: linear-gradient(
+        145deg, #267b49, #12492c
+    ) !important;
+
+    box-shadow: 0 3px 8px #0005;
+}
+
+/* MAYMUN ONIZLEMESI */
+
+#costumeList > div > div:first-child {
+    transform: scale(0.65);
+    transform-origin: top center;
+
+    margin-bottom: -35px !important;
+}
+
+/* KOSTUM RENK KUTUSU */
+
+#costumeList > div > div:nth-child(2) {
+    width: 28px !important;
+    height: 16px !important;
+}
+
+/* KOSTUM AKSESUARLARI */
+
+#costumeList > div > div:nth-child(3) {
+    font-size: 19px !important;
+}
+
+/* KOSTUM ISIMLERI */
+
+#costumeList h3 {
+    font-size: 13px;
+    margin: 4px 0;
+    color: #ffffff;
+}
+
+/* KOSTUM FIYATLARI */
+
+#costumeList p {
+    font-size: 11px;
+    color: #ffdf40;
+    margin: 4px 0;
+}
+
+/* SATIN AL VE KUSAN */
+
+#costumeList button {
+    width: 100%;
+    min-height: 28px;
+    padding: 5px !important;
+    margin: 3px 0 !important;
+
+    font-size: 11px;
+    border-radius: 7px;
+}
+
+/* MAGAZAYI KAPAT */
+
+#closeShop {
+    padding: 7px 14px;
+    font-size: 12px;
+    min-height: 30px;
+}
+
+/* LIDERLIK TABLOSU */
+
+#rankingList {
+    max-width: 360px;
+    margin: 12px auto;
+}
+
+#rankingList > div {
+    padding: 10px !important;
+    margin: 6px auto !important;
+
+    font-size: 13px;
+    border: 1px solid #ffffff22;
+
+    background: linear-gradient(
+        135deg, #267b49, #103d29
+    ) !important;
+}
+
+#rankingList > div:first-child {
+    border: 1px solid #ffdf40;
+}
+
+#rankingList > div:nth-child(2) {
+    border: 1px solid #c0c0c0;
+}
+
+#rankingList > div:nth-child(3) {
+    border: 1px solid #cd7f32;
+}
+
+/* HESAP EKRANI */
+
+#accountEmail,
+#accountPassword {
+    display: block;
+
+    width: 90%;
+    max-width: 300px;
+
+    margin: 10px auto;
+    padding: 11px;
+
+    border: 1px solid #a9d65e;
+    border-radius: 10px;
+
+    background: #20573b;
+    color: white;
+    font-size: 14px;
+    outline: none;
+}
+
+#accountEmail::placeholder,
+#accountPassword::placeholder {
+    color: #b5d8bb;
+}
+
+#accountEmail[hidden],
+#accountPassword[hidden],
+button[hidden] {
+    display: none !important;
+}
+
+#registerBtn,
+#loginBtn,
+#logoutBtn {
+    margin: 5px;
+    padding: 8px 14px;
+    font-size: 13px;
+}
+
+/* OYUN SONU EKRANI */
+
+#winScreen {
+    gap: 7px;
+}
+
+#winScreen button {
+    width: 80% !important;
+    max-width: 220px;
+
+    min-height: 32px;
+    padding: 8px !important;
+    margin: 0 !important;
+
+    font-size: 12px !important;
+    border-radius: 10px;
+}
+
+#winScreen h2 {
+    font-size: 21px;
+}
+
+/* GIZLI ELEMANLAR */
 
 .hidden {
     display: none !important;
 }
+
+/* ANIMASYONLAR */
 
 @keyframes bounce {
     0%, 100% {
@@ -178,7 +623,7 @@ button:active {
     }
 
     50% {
-        transform: translateY(-12px);
+        transform: translateY(-8px);
     }
 }
 
@@ -187,87 +632,68 @@ button:active {
 @media screen and (max-width: 480px) {
     body {
         padding: 4px;
-        align-items: flex-start;
     }
 
     .game-container {
-        width: 100%;
-        padding: 6px;
-    }
-
-    .game-area {
-        border-width: 3px;
-        border-radius: 16px;
-        max-width: 400px;
-        margin: auto;
+        padding: 4px;
     }
 
     .scoreboard {
-        padding: 10px;
-        margin-bottom: 8px;
+        padding: 7px 10px;
     }
 
-    .overlay {
-        padding: 10px;
+    #startScreen {
+        --tile: 72px;
     }
 
-    .monkey-icon {
-        font-size: 65px;
-    }
-
-    button {
-        padding: 12px 20px;
+    #costumeList {
+        max-width: 300px !important;
+        gap: 6px !important;
     }
 }
 
-/* KISA EKRANLAR */
+/* KUCUK OYUN ALANI */
 
-@media screen and (max-height: 850px) {
-    .game-area {
-        width: min(100%, max(180px, calc((100dvh - 230px) * 0.6667)));
-        margin: auto;
+@container (max-height: 450px) {
+    #startScreen {
+        --tile: 58px;
+        gap: 5px;
+        padding: 6px;
     }
 
-    .monkey-icon {
-        font-size: 55px;
+    #startScreen button {
+        font-size: 10px;
     }
 
-    .overlay h2 {
-        font-size: 24px;
+    #startScreen #startBtn {
+        height: 30px !important;
     }
 
-    #playerName {
-        margin: 8px 0 12px;
-        padding: 10px;
+    #startScreen .monkey-icon {
+        font-size: 28px;
+    }
+
+    #startScreen h2 {
+        font-size: 16px;
+    }
+
+    #startScreen #playerName {
+        padding: 5px;
     }
 }
 
 /* YATAY TELEFON EKRANI */
 
-@media screen and (orientation: landscape) and (max-height: 500px) {
-    body {
-        align-items: flex-start;
-    }
+@media (orientation: landscape)
+and (max-height: 500px) {
 
     .game-container {
-        width: 360px;
+        max-width: 100%;
     }
 
-    .game-area {
-        width: 240px;
-        margin: auto;
-    }
-
-    .monkey-icon {
-        font-size: 45px;
-    }
-
-    .overlay h2 {
-        font-size: 20px;
-    }
-
-    h1 {
-        font-size: 22px;
+    .game-container > h1,
+    .game-container > p:not(#levelText) {
+        display: none;
     }
 }
 
@@ -277,127 +703,8 @@ button:active {
     .monkey-icon {
         animation: none;
     }
-}
 
-/* OTOMATIK EKRAN UYUMLULUGU */
-
-html {
-    width: 100%;
-    height: 100%;
-}
-
-body {
-    width: 100%;
-    height: 100vh;
-    height: 100dvh;
-    min-height: 0;
-    margin: 0;
-    padding: 6px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    overflow: hidden;
-}
-
-.game-container {
-    width: 100%;
-    max-width: 650px;
-    height: 100%;
-    padding: 4px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-}
-
-.game-area {
-    position: relative;
-    flex: 1 1 0;
-    min-height: 0;
-    width: 100%;
-    max-width: 100%;
-    margin: 0 auto;
-    border: 0;
-    box-shadow: none;
-    container-type: size;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-canvas {
-    display: block;
-    width: min(100cqw, 66.6667cqh);
-    height: auto;
-    max-height: 100%;
-    aspect-ratio: 2 / 3;
-    object-fit: contain;
-    border-radius: 12px;
-    touch-action: none;
-}
-
-.overlay {
-    width: min(100cqw, 66.6667cqh);
-    height: min(100cqh, 150cqw);
-    inset: 50% auto auto 50%;
-    transform: translate(-50%, -50%);
-    border-radius: 12px;
-    padding: 10px;
-}
-
-h1 {
-    font-size: clamp(20px, 4vw, 32px);
-    margin: 0;
-}
-
-.scoreboard {
-    width: 100%;
-    max-width: 500px;
-    padding: 8px 12px;
-    margin: 0;
-    font-size: clamp(13px, 3.5vw, 18px);
-}
-
-.game-container > p {
-    margin: 0;
-    font-size: 12px;
-}
-
-#pauseBtn {
-    margin: 0 !important;
-    padding: 8px 18px !important;
-    min-height: 36px;
-}
-
-#levelText {
-    margin: 0;
-    font-size: 14px;
-}
-
-.monkey-icon {
-    font-size: clamp(30px, 15cqh, 100px);
-}
-
-.overlay h2 {
-    font-size: clamp(16px, 6cqh, 36px);
-    margin: 5px 0;
-}
-
-#playerName {
-    width: 90%;
-    margin: 8px 0;
-    font-size: 16px;
-    padding: 10px;
-}
-
-@media (orientation: landscape) and (max-height: 500px) {
-    .game-container {
-        max-width: 100%;
-    }
-
-    .game-container > h1,
-    .game-container > p:not(#levelText) {
-        display: none;
+    button {
+        transition: none;
     }
 }

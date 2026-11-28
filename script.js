@@ -675,34 +675,93 @@ function bananaVisible(b) {
 
 function draw() {
     const sky = ctx.createLinearGradient(
-        0, 0, 0, 600
-    );
+    0, 0, 0, 600
+);
 
-    sky.addColorStop(0, "#a0e8c0");
-    sky.addColorStop(1, "#164b2c");
+sky.addColorStop(0, "#65c9f5");
+sky.addColorStop(0.45, "#b5efb0");
+sky.addColorStop(1, "#164b2c");
 
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, 400, 600);
+ctx.fillStyle = sky;
+ctx.fillRect(0, 0, 400, 600);
 
-    // GUNES
+const forestTime = performance.now() / 1000;
 
-    ctx.fillStyle = "#ffe785";
+// PARLAYAN GUNES
+
+const sunlight = ctx.createRadialGradient(
+    320, 105, 10,
+    320, 105, 110
+);
+
+sunlight.addColorStop(0, "#fff9b0");
+sunlight.addColorStop(0.4, "#ffe78588");
+sunlight.addColorStop(1, "#ffe78500");
+
+ctx.fillStyle = sunlight;
+ctx.fillRect(0, 0, 400, 600);
+
+ctx.fillStyle = "#fff3a0";
+ctx.beginPath();
+ctx.arc(320, 105, 40, 0, Math.PI * 2);
+ctx.fill();
+
+// HAREKETLI BULUTLAR
+
+ctx.save();
+ctx.globalAlpha = 0.65;
+ctx.fillStyle = "#ffffff";
+
+for (let i = 0; i < 4; i++) {
+    const x = ((forestTime * 9 + i * 145) % 540) - 70;
+    const y = 45 + i * 35;
+
     ctx.beginPath();
-    ctx.arc(320, 105, 40, 0, Math.PI * 2);
+    ctx.ellipse(x, y, 35, 15, 0, 0, Math.PI * 2);
+    ctx.ellipse(x + 25, y - 10, 28, 20, 0, 0, Math.PI * 2);
+    ctx.ellipse(x + 50, y, 30, 14, 0, 0, Math.PI * 2);
     ctx.fill();
+}
 
-    // ORMAN
+ctx.restore();
+    // HAREKETLI ORMAN
 
     for (let i = 0; i < 7; i++) {
         const x = i * 70;
+        const sway = Math.sin(forestTime * 1.5 + i) * 8;
+
+        ctx.save();
+        ctx.translate(x + 12, 600);
+        ctx.rotate(sway * 0.003);
 
         ctx.fillStyle = "#286b43";
-        ctx.fillRect(x, 100, 25, 500);
+        ctx.fillRect(-12, -500, 25, 500);
 
-        ctx.fillStyle = "#37945b";
+        ctx.strokeStyle = "#286b43";
+        ctx.lineWidth = 10;
+
         ctx.beginPath();
-        ctx.arc(x + 10, 100, 65, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(0, -320);
+        ctx.lineTo(-45, -400);
+        ctx.moveTo(0, -380);
+        ctx.lineTo(45, -460);
+        ctx.stroke();
+
+        for (let j = 0; j < 5; j++) {
+            ctx.fillStyle = j % 2 === 0
+                ? "#37945b"
+                : "#49ad65";
+
+            ctx.beginPath();
+            ctx.arc(
+                Math.sin(j * 2) * 35,
+                -480 + j * 18,
+                45, 0, Math.PI * 2
+            );
+            ctx.fill();
+        }
+
+        ctx.restore();
     }
 
     // AGAC GOVDELERI
@@ -711,103 +770,71 @@ function draw() {
     ctx.fillRect(0, 0, 18, 600);
     ctx.fillRect(382, 0, 18, 600);
 
-    // DALLAR
+    // DALLAR VE MUZLAR
 
     for (const b of branches) {
         if (b.broken) continue;
 
         const y = b.y + camera;
 
-        ctx.fillStyle =
-            b.type === "breaking" ? "#b66b35" :
-            b.type === "moving" ? "#527da3" :
-            b.type === "gold" ? "#e3a500" :
-            b.type === "vanishing" ? "#9357ba" :
-            "#70401c";
+        if (y < -50 || y > 650) continue;
+
+        const colors = {
+            normal: "#79502c",
+            moving: "#38bdf8",
+            breaking: "#ef4444",
+            vanishing: "#a855f7",
+            gold: "#eab308",
+            heart: "#ec4899"
+        };
+
+        ctx.fillStyle = colors[b.type] || "#79502c";
 
         ctx.beginPath();
-        ctx.roundRect(b.x, y, b.w, 15, 7);
+        ctx.roundRect(b.x, y, b.w, 13, 6);
         ctx.fill();
 
-        ctx.fillStyle = "#58b947";
-        ctx.fillRect(b.x + 5, y, b.w - 10, 5);
+        ctx.fillStyle = "#ffffff33";
+        ctx.fillRect(b.x + 5, y + 2, b.w - 10, 3);
 
-        ctx.font = "26px Arial";
-        ctx.textAlign = "center";
+        ctx.fillStyle = "#65a30d";
+
+        ctx.beginPath();
+        ctx.ellipse(
+            b.x + 5, y - 3,
+            10, 5, -0.5,
+            0, Math.PI * 2
+        );
+        ctx.fill();
 
         if (b.banana) {
-            let item = "🍌";
-
-            if (b.type === "gold") item = "🌟";
-            if (b.type === "heart") item = "❤️";
-
             if (
-                b.type !== "vanishing" ||
-                bananaVisible(b)
-            ) {
-                ctx.fillText(
-                    item,
-                    b.x + b.w / 2,
-                    y - 10
-                );
-            }
-        }
+                b.type === "vanishing" &&
+                !bananaVisible(b)
+            ) continue;
 
-        // HAREKETLI DAL ISARETI
+            ctx.font = "27px Arial";
+            ctx.textAlign = "center";
 
-        if (b.type === "moving") {
-            ctx.fillStyle = "white";
-            ctx.font = "bold 15px Arial";
+            const symbol =
+                b.type === "gold" ? "🌟" :
+                b.type === "heart" ? "❤️" :
+                "🍌";
 
             ctx.fillText(
-                "↔",
+                symbol,
                 b.x + b.w / 2,
-                y + 13
+                y - 13
             );
-        }
-
-        // CATLAK DAL
-
-        if (b.type === "breaking") {
-            ctx.strokeStyle = "#39200e";
-            ctx.lineWidth = 2;
-
-            ctx.beginPath();
-            ctx.moveTo(b.x + b.w / 2, y);
-            ctx.lineTo(b.x + b.w / 2 - 5, y + 5);
-            ctx.lineTo(b.x + b.w / 2 + 5, y + 10);
-            ctx.lineTo(b.x + b.w / 2, y + 15);
-            ctx.stroke();
-
-            if (
-                monkey.grounded &&
-                monkey.platform === b
-            ) {
-                const ratio = Math.max(
-                    0,
-                    1 - (
-                        gameClock - monkey.landedAt
-                    ) / 2000
-                );
-
-                ctx.fillStyle = "#ff4040";
-
-                ctx.fillRect(
-                    b.x,
-                    y + 18,
-                    b.w * ratio,
-                    5
-                );
-            }
         }
     }
 
-    // UCAN ENGELLER
-
-    ctx.textAlign = "center";
-    ctx.font = "32px Arial";
+    // ARILAR VE PAPAGANLAR
 
     for (const e of enemies) {
+        ctx.font = "32px Arial";
+        ctx.textAlign = "center";
+
         ctx.fillText(
             e.type === "bee" ? "🐝" : "🦜",
             e.x,
@@ -819,31 +846,14 @@ function draw() {
 
     for (const c of coconuts) {
         ctx.font = "30px Arial";
+        ctx.textAlign = "center";
+
         ctx.fillText("🥥", c.x, c.y + 10);
     }
 
-    // RUZGAR EFEKTI
+    
 
-    if (wind !== 0) {
-        ctx.strokeStyle = "rgba(255,255,255,0.5)";
-        ctx.lineWidth = 2;
-
-        for (let i = 0; i < 8; i++) {
-            const x = (
-                gameClock * (wind > 0 ? 0.2 : -0.2)
-                + i * 73
-            ) % 500;
-
-            const y = 100 + i * 60;
-
-            ctx.beginPath();
-            ctx.moveTo(x, y);
-            ctx.lineTo(x + 45, y);
-            ctx.stroke();
-        }
-    }
-
-    // MAYMUN
+        // MAYMUN
 
     if (monkey) {
         ctx.save();
@@ -863,45 +873,90 @@ function draw() {
             monkey.x,
             monkey.y + camera + 18
         );
+
         const outfit = costumes.find(
-    c => c.id === selectedCostume
-);
+            c => c.id === selectedCostume
+        );
 
-if (outfit && outfit.id !== "normal") {
-    const x = monkey.x;
-    const y = monkey.y + camera;
+        if (outfit && outfit.id !== "normal") {
+            const x = monkey.x;
+            const y = monkey.y + camera;
 
-    ctx.fillStyle = outfit.colors[0];
-    ctx.fillRect(x - 12, y + 3, 24, 15);
+            ctx.fillStyle = outfit.colors[0];
+            ctx.fillRect(x - 12, y + 3, 24, 15);
 
-    ctx.fillStyle = outfit.colors[1];
-    ctx.fillRect(x - 4, y + 3, 8, 15);
+            ctx.fillStyle = outfit.colors[1];
+            ctx.fillRect(x - 4, y + 3, 8, 15);
 
-    ctx.fillStyle = outfit.colors[0];
-    ctx.fillRect(x - 17, y + 3, 5, 8);
-    ctx.fillRect(x + 12, y + 3, 5, 8);
-}
+            ctx.fillStyle = outfit.colors[0];
+            ctx.fillRect(x - 17, y + 3, 5, 8);
+            ctx.fillRect(x + 12, y + 3, 5, 8);
+        }
 
-       const accessories = {
-    ninja: "🥷",
-    pirate: "🏴‍☠️",
-    astronaut: "🪖",
-    king: "👑"
-};
+        const accessories = {
+            ninja: "🥷",
+            pirate: "🏴‍☠️",
+            astronaut: "🪖",
+            king: "👑"
+        };
 
-if (accessories[selectedCostume]) {
-    ctx.font = "24px Arial";
-    ctx.textAlign = "center";
+        if (accessories[selectedCostume]) {
+            ctx.font = "24px Arial";
+            ctx.textAlign = "center";
 
-    ctx.fillText(
-        accessories[selectedCostume],
-        monkey.x,
-        monkey.y + camera - 15
-    );
-}
-ctx.restore();
+            ctx.fillText(
+                accessories[selectedCostume],
+                monkey.x,
+                monkey.y + camera - 15
+            );
+        }
+
+        ctx.restore();
     }
 
+    // UCUSAN YAPRAKLAR
+
+    ctx.save();
+
+    for (let i = 0; i < 15; i++) {
+        const leafX =
+            ((i * 83 + forestTime * 22) % 440) - 20;
+
+        const leafY =
+            ((i * 57 + forestTime * 14) % 640) - 20
+            + Math.sin(forestTime * 2 + i) * 15;
+
+        ctx.save();
+
+        ctx.translate(leafX, leafY);
+        ctx.rotate(forestTime * 0.8 + i);
+
+        ctx.globalAlpha = 0.7;
+
+        ctx.fillStyle = i % 2 === 0
+            ? "#84cc16"
+            : "#22c55e";
+
+        ctx.beginPath();
+        ctx.ellipse(
+            0, 0, 9, 4, 0, 0, Math.PI * 2
+        );
+        ctx.fill();
+
+        ctx.strokeStyle = "#365314";
+        ctx.lineWidth = 1;
+
+        ctx.beginPath();
+        ctx.moveTo(-8, 0);
+        ctx.lineTo(8, 0);
+        ctx.stroke();
+
+        ctx.restore();
+    }
+
+    ctx.restore();
+
+   
     // KONFETI
 
     for (const p of particles) {
@@ -1456,11 +1511,7 @@ async function openLeaderboard() {
 
 leaderboardBtn.onclick = openLeaderboard;
 // ONLINE SKOR KAYDETME
-
 async function saveOnlineScore() {
-        if (!onlineUser || onlineUser.isAnonymous) {
-        return;
-    }
     const finalScore = score;
     const finalName = playerName.trim().slice(0, 24);
 
@@ -1498,6 +1549,7 @@ async function saveOnlineScore() {
         console.error("Skor kayıt hatası:", error);
     }
 }
+
 // OYUN SONU MAGAZA VE LIDERLIK TABLOSU
 
 const resultScreen = document.getElementById("winScreen");
@@ -1874,5 +1926,74 @@ resetBtn.onclick = async function () {
     } catch (error) {
         status.textContent =
             "İşlem başarısız. E-posta adresini kontrol et.";
+    }
+};
+const homeBtn = document.createElement("button");
+
+homeBtn.textContent = "🏠 Ana Menüye Dön";
+
+homeBtn.style.cssText = `
+    width: 85%;
+    padding: 12px;
+    margin: 8px auto;
+    background: linear-gradient(135deg, #facc15, #f97316);
+    color: #422006;
+    border: 2px solid #fde68a;
+    border-radius: 16px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #92400e;
+`;
+
+document.getElementById("winScreen").appendChild(homeBtn);
+
+homeBtn.onclick = function () {
+    location.reload();
+};
+// DURAKLATMA EKRANI ANA MENU BUTONU
+
+const pauseHomeBtn = document.createElement("button");
+
+pauseHomeBtn.textContent = "🏠 Ana Menüye Dön";
+
+pauseHomeBtn.style.cssText = `
+    position: absolute;
+    top: 65%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 160px;
+    padding: 10px;
+    font-size: 13px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #facc15, #f97316);
+    color: #422006;
+    border: 2px solid #fde68a;
+    box-shadow: 0 4px 10px #0006;
+    z-index: 100;
+    display: none;
+`;
+
+canvas.parentElement.appendChild(pauseHomeBtn);
+
+function updatePauseHomeButton() {
+    pauseHomeBtn.style.display =
+        running && paused ? "block" : "none";
+}
+
+pauseBtn.addEventListener("click", updatePauseHomeButton);
+
+document.addEventListener("keydown", updatePauseHomeButton);
+
+pauseHomeBtn.onclick = function () {
+    const confirmed = confirm(
+        "Ana menüye dönmek istiyor musun? Bu turdaki ilerlemen kaybolacak."
+    );
+
+    if (confirmed) {
+        running = false;
+        paused = false;
+        cancelAnimationFrame(frame);
+        location.reload();
     }
 };
